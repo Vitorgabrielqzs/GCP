@@ -1,0 +1,12 @@
+{# partials/flash.html
+   Mostra as mensagens do flash() dos controllers (ex.: "Tema salvo.").
+   with_categories=true traz junto o tipo ("success" ou "error") para pintar a caixa. #}
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-list">
+      {% for category, message in messages %}
+        <p class="flash flash--{{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}

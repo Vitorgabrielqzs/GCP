@@ -1,0 +1,75 @@
+{# public/home.html
+   Página inicial. Recebe do controller: categories, selected (categoria filtrada ou None) e themes. #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon, category_icon %}
+
+{% block title %}Guia do Cidadão Perdido — direitos e serviços públicos explicados{% endblock %}
+
+{# Na página inicial o cabeçalho não tem a busca pequena: o bloco fica vazio #}
+{% block header_search %}{% endblock %}
+
+{% block content %}
+  {# --- Busca em destaque --- #}
+  <section class="hero">
+    <div class="container hero__inner">
+      <h1 class="hero__title">O que você procura?</h1>
+      <p class="hero__text">Digite um direito ou serviço público e veja o passo a passo em linguagem simples.</p>
+
+      {# method="get": o termo vai no endereço (/busca?q=cnh), então dá para salvar ou compartilhar a busca #}
+      <form class="big-search" action="{{ url_for('public.search') }}" method="get" role="search">
+        <label class="visually-hidden" for="q">Buscar tema</label>
+        <div class="big-search__field">
+          {{ icon("search") }}
+          <input id="q" name="q" type="search" placeholder="Ex.: Bolsa Família, CNH, alistamento" maxlength="100" required>
+        </div>
+        <button class="big-search__button" type="submit">Buscar</button>
+      </form>
+
+      <p class="hero__note">Este site explica, mas não substitui os órgãos do governo. Sempre confira na fonte oficial.</p>
+    </div>
+  </section>
+
+  {# --- Faixa de categorias ---
+     O <div> "sentinela" fica logo acima da faixa: quando ele sai da tela,
+     o main.js coloca a classe "is-compact" e a faixa encolhe. #}
+  <div class="category-sentinel" aria-hidden="true"></div>
+  <nav class="category-bar" aria-label="Categorias">
+    <div class="container category-bar__grid">
+      {# _anchor="temas": depois do clique, a página desce até a grade #}
+      <a class="category-tile {% if not selected %}is-active{% endif %}"
+         href="{{ url_for('public.home', _anchor='temas') }}"
+         {% if not selected %}aria-current="page"{% endif %}>
+        {{ category_icon("todas") }}<span>Todas</span>
+      </a>
+      {% for category in categories %}
+        <a class="category-tile {% if selected and selected.id == category.id %}is-active{% endif %}"
+           href="{{ url_for('public.home', categoria=category.slug, _anchor='temas') }}"
+           {% if selected and selected.id == category.id %}aria-current="page"{% endif %}>
+          {{ category_icon(category.slug) }}<span>{{ category.name }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </nav>
+
+  {# --- Grade de temas --- #}
+  <section class="container section" id="temas">
+    <h2 class="section-title">{{ selected.name if selected else "Todos os temas" }}</h2>
+
+    {% if selected %}
+      <p class="filter-info">
+        {{ themes|length }} {{ "tema" if themes|length == 1 else "temas" }} nesta categoria ·
+        <a href="{{ url_for('public.home', _anchor='temas') }}">Limpar filtro</a>
+      </p>
+    {% endif %}
+
+    {% if themes %}
+      <div class="card-grid">
+        {% for theme in themes %}
+          {% include "partials/theme_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">Ainda não há temas publicados aqui.</p>
+    {% endif %}
+  </section>
+{% endblock %}

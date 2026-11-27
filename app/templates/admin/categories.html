@@ -1,0 +1,43 @@
+{# admin/categories.html
+   Lista de categorias. Recebe: categories. #}
+{% extends "admin/layout.html" %}
+{% from "partials/icons.html" import icon, category_icon %}
+{% set section = "categories" %}
+
+{% block title %}Categorias{% endblock %}
+
+{% block content %}
+  <div class="admin-head">
+    <div>
+      <h1 class="admin-title">Categorias</h1>
+      <p class="admin-sub">Aparecem nos blocos da página inicial, na ordem abaixo.</p>
+    </div>
+    <a class="button" href="{{ url_for('admin.category_form') }}">{{ icon("plus", 18) }} Nova categoria</a>
+  </div>
+
+  <div class="table-box">
+    <table class="table">
+      <thead><tr><th>Ordem</th><th>Nome</th><th>Endereço</th><th>Temas</th><th><span class="visually-hidden">Ações</span></th></tr></thead>
+      <tbody>
+        {% for category in categories %}
+          <tr>
+            <td>{{ category.position }}</td>
+            <td><span class="cat-name">{{ category_icon(category.slug, 20) }} <strong>{{ category.name }}</strong></span></td>
+            <td class="muted">/?categoria={{ category.slug }}</td>
+            <td>{{ category.themes|length }}</td>
+            <td class="table__actions">
+              <a href="{{ url_for('admin.category_form', category_id=category.id) }}">Editar</a>
+              <form action="{{ url_for('admin.category_delete', category_id=category.id) }}" method="post" data-confirm="Apagar a categoria &quot;{{ category.name }}&quot;?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="link-danger" type="submit">Apagar</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          {# "else" do for: aparece quando a lista está vazia #}
+          <tr><td colspan="5">Nenhuma categoria. Rode "flask seed-categories" ou crie uma.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{# admin/themes.html
+   Lista de temas do painel. Recebe: themes, stale (temas sem conferência) e max_days. #}
+{% extends "admin/layout.html" %}
+{% from "partials/icons.html" import icon %}
+{% set section = "themes" %}
+
+{% block title %}Temas{% endblock %}
+
+{% block content %}
+  {# --- Título e botão de novo tema --- #}
+  <div class="admin-head">
+    <div>
+      <h1 class="admin-title">Temas</h1>
+      <p class="admin-sub">Olá, {{ current_user.name }}. {{ themes|length }} {{ "tema cadastrado" if themes|length == 1 else "temas cadastrados" }}.</p>
+    </div>
+    <a class="button" href="{{ url_for('admin.theme_create') }}">{{ icon("plus", 18) }} Novo tema</a>
+  </div>
+
+  {# --- Alerta de temas desatualizados (mais de 3 meses sem conferência) --- #}
+  {% if stale %}
+    <div class="notice" role="status">
+      {{ icon("clock", 22) }}
+      <div>
+        <strong>{{ stale|length }} {{ "tema publicado está" if stale|length == 1 else "temas publicados estão" }} há mais de {{ max_days }} dias sem conferência:</strong>
+        {% for theme in stale %}{{ theme.title }}{{ ", " if not loop.last }}{% endfor %}.
+        Confira no site oficial e atualize a data.
+      </div>
+    </div>
+  {% endif %}
+
+  {# --- Tabela; a caixa com overflow deixa rolar para o lado no celular --- #}
+  {% if themes %}
+    <div class="table-box">
+      <table class="table">
+        <thead>
+          <tr><th>Título</th><th>Categoria</th><th>Situação</th><th>Conferido em</th><th><span class="visually-hidden">Ações</span></th></tr>
+        </thead>
+        <tbody>
+          {% for theme in themes %}
+            <tr>
+              <td><strong>{{ theme.title }}</strong><br><span class="muted">/tema/{{ theme.slug }}</span></td>
+              <td>{{ theme.category.name }}</td>
+              <td><span class="chip {{ 'chip--ok' if theme.is_published else 'chip--draft' }}">{{ "Publicado" if theme.is_published else "Rascunho" }}</span></td>
+              <td class="{{ 'late' if theme in stale }}">{{ theme.checked_on.strftime("%d/%m/%Y") if theme.checked_on else "—" }}</td>
+              <td class="table__actions">
+                <a href="{{ url_for('admin.theme_edit', theme_id=theme.id) }}">Editar</a>
+                {# Apagar: formulário POST com CSRF. O "confirm" do main.js pergunta antes de enviar. #}
+                <form action="{{ url_for('admin.theme_delete', theme_id=theme.id) }}" method="post" data-confirm="Apagar o tema &quot;{{ theme.title }}&quot; e as fontes dele?">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button class="link-danger" type="submit">Apagar</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="box admin-empty">Nenhum tema ainda. Clique em “Novo tema” para começar.</p>
+  {% endif %}
+
+{% endblock %}

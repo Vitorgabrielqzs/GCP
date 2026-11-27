@@ -1,0 +1,29 @@
+{# auth/login.html
+   Tela de login do painel (/painel/login). Recebe o form (LoginForm). #}
+{% extends "admin/layout.html" %}
+{% from "partials/form_field.html" import field %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Entrar{% endblock %}
+
+{% block content %}
+  <div class="login">
+    <div class="login__brand">
+      <strong>Guia do Cidadão Perdido</strong>
+      <span>Painel do administrador</span>
+    </div>
+
+    {# novalidate: deixa a validação para o servidor (WTForms), que mostra os erros em português #}
+    <form class="login__box" method="post" novalidate>
+      {# hidden_tag() coloca o campo escondido com o token CSRF #}
+      {{ form.hidden_tag() }}
+      <h1 class="login__title">Entrar</h1>
+      {{ field(form.email, autocomplete="username") }}
+      {{ field(form.password, autocomplete="current-password") }}
+      <button class="button button--full" type="submit">Entrar</button>
+      <p class="login__note">{{ icon("lock", 16) }} Acesso restrito. Não existe cadastro público.</p>
+    </form>
+
+    <a class="login__back" href="{{ url_for('public.home') }}">← Voltar para o site</a>
+  </div>
+{% endblock %}

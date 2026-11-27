@@ -1,0 +1,20 @@
+{# partials/theme_card.html
+   Um card de tema. É incluído dentro de um {% for theme in ... %},
+   por isso usa a variável "theme" que vem do laço. #}
+{% from "partials/icons.html" import category_icon %}
+<a class="card" href="{{ url_for('public.theme_detail', slug=theme.slug) }}">
+  <div class="card__image">
+    {% if theme.image %}
+      {# alt="" porque a imagem é decorativa: o título já diz o que é o card #}
+      <img src="{{ url_for('static', filename=theme.image) }}" alt="" loading="lazy">
+    {% else %}
+      {{ category_icon(theme.category.slug, 56) }}
+    {% endif %}
+  </div>
+  <div class="card__body">
+    <span class="label">{{ theme.category.name }}</span>
+    <h3 class="card__title">{{ theme.title }}</h3>
+    <p class="card__summary">{{ theme.summary }}</p>
+    <span class="card__more">Ler o guia →</span>
+  </div>
+</a>

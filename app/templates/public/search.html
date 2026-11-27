@@ -1,0 +1,61 @@
+{# public/search.html
+   Resultado da busca. Recebe: term (o que foi digitado) e results (lista de temas). #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Busca{% if term %}: {{ term }}{% endif %} — Guia do Cidadão Perdido{% endblock %}
+
+{% block content %}
+  {# --- Topo com a busca preenchida --- #}
+  <section class="search-top">
+    <div class="container search-top__inner">
+      <nav class="breadcrumb" aria-label="Trilha">
+        <a href="{{ url_for('public.home') }}">Início</a> <span aria-hidden="true">›</span> <span>Busca</span>
+      </nav>
+      <form class="big-search big-search--left" action="{{ url_for('public.search') }}" method="get" role="search">
+        <label class="visually-hidden" for="q">Buscar tema</label>
+        <div class="big-search__field">
+          {{ icon("search") }}
+          {# value="{{ term }}": mantém o que a pessoa digitou (o Jinja escapa caracteres perigosos) #}
+          <input id="q" name="q" type="search" value="{{ term }}" maxlength="100" required>
+        </div>
+        <button class="big-search__button" type="submit">Buscar</button>
+      </form>
+
+      {% if term %}
+        <h1 class="search-top__title">Resultados para “{{ term }}”</h1>
+        <p class="search-top__count">
+          {% if results %}{{ results|length }} {{ "tema encontrado" if results|length == 1 else "temas encontrados" }}{% else %}Nenhum tema encontrado{% endif %}
+        </p>
+      {% else %}
+        <h1 class="search-top__title">Buscar um tema</h1>
+      {% endif %}
+    </div>
+  </section>
+
+  {# --- Lista de resultados --- #}
+  <section class="container section">
+    {% if results %}
+      <ul class="result-list">
+        {% for theme in results %}
+          <li>
+            <a class="result" href="{{ url_for('public.theme_detail', slug=theme.slug) }}">
+              <span class="label">{{ theme.category.name }}</span>
+              <span class="result__title">{{ theme.title }}</span>
+              <span class="result__summary">{{ theme.summary }}</span>
+              <span class="card__more">Ler o guia →</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    {% elif term %}
+      {# --- Nada encontrado: sugere outro caminho em vez de deixar a pessoa sem saída --- #}
+      <div class="box empty-state">
+        {{ icon("search", 48) }}
+        <h2 class="empty-state__title">Nenhum tema encontrado</h2>
+        <p>Tente uma palavra mais curta, como “casa” ou “carteira”, ou escolha uma categoria na página inicial.</p>
+        <a class="button" href="{{ url_for('public.home') }}">Ver todos os temas</a>
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

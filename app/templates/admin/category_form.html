@@ -1,0 +1,27 @@
+{# admin/category_form.html
+   Criar ou editar categoria. Recebe: form (CategoryForm) e category (nova ou existente).
+   category.id vazio = está criando. #}
+{% extends "admin/layout.html" %}
+{% from "partials/form_field.html" import field %}
+{% set section = "categories" %}
+
+{% block title %}{{ "Editar categoria" if category.id else "Nova categoria" }}{% endblock %}
+
+{% block content %}
+  <nav class="breadcrumb" aria-label="Trilha"><a href="{{ url_for('admin.category_list') }}">Categorias</a> <span aria-hidden="true">›</span> {{ category.name or "Nova" }}</nav>
+  <h1 class="admin-title">{{ "Editar categoria" if category.id else "Nova categoria" }}</h1>
+
+  <form class="panel admin-form" method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="form-grid">
+      {{ field(form.name) }}
+      {{ field(form.slug, hint="Deixe vazio para gerar a partir do nome. Ex.: moradia") }}
+      {{ field(form.position, hint="Número menor aparece primeiro.") }}
+    </div>
+    <p class="muted">Se o endereço (slug) for beneficios, moradia, documentos ou deveres, a categoria ganha o ícone próprio. Outros endereços usam um ícone padrão.</p>
+    <div class="form-actions">
+      <button class="button" type="submit">Salvar</button>
+      <a class="button button--ghost" href="{{ url_for('admin.category_list') }}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

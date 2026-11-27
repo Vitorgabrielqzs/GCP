@@ -1,0 +1,111 @@
+{# admin/theme_form.html
+   Formulário de criar e editar tema. Recebe: form (ThemeForm), theme (None ao criar)
+   e source_form (formulário de fonte oficial, só ao editar).
+   Os blocos ficam na MESMA ordem da página pública. #}
+{% extends "admin/layout.html" %}
+{% from "partials/form_field.html" import field %}
+{% from "partials/icons.html" import icon %}
+{% set section = "themes" %}
+
+{% block title %}{{ "Editar tema" if theme else "Novo tema" }}{% endblock %}
+
+{% block content %}
+  <nav class="breadcrumb" aria-label="Trilha"><a href="{{ url_for('admin.theme_list') }}">Temas</a> <span aria-hidden="true">›</span> {{ theme.title if theme else "Novo tema" }}</nav>
+
+  <div class="admin-head">
+    <h1 class="admin-title">{{ "Editar tema" if theme else "Novo tema" }}</h1>
+    {% if theme %}
+      {# target="_blank": a pré-visualização abre em outra aba #}
+      <a class="button button--ghost" href="{{ url_for('admin.theme_preview', theme_id=theme.id) }}" target="_blank">Pré-visualizar</a>
+    {% endif %}
+  </div>
+
+  {# enctype="multipart/form-data": necessário para o formulário conseguir enviar arquivo (a imagem) #}
+  <form class="admin-form" method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+
+    {# --- Dados principais --- #}
+    <section class="panel">
+      <h2 class="panel__title">Dados do tema</h2>
+      <div class="form-grid">
+        {{ field(form.title) }}
+        {{ field(form.slug, hint="Deixe vazio para gerar a partir do título. Ex.: bolsa-familia") }}
+        {{ field(form.category_id) }}
+        {{ field(form.image_file, hint="JPG, PNG ou WEBP, até 2 MB.", accept=".jpg,.jpeg,.png,.webp") }}
+      </div>
+      {% if theme and theme.image %}
+        <p class="muted">Imagem atual: <a href="{{ url_for('static', filename=theme.image) }}" target="_blank">ver imagem</a>. Envie outra só se quiser trocar.</p>
+      {% endif %}
+    </section>
+
+    {# --- Os 7 blocos de texto --- #}
+    <section class="panel">
+      <h2 class="panel__title">Blocos da página</h2>
+      <p class="muted">Para publicar, todos os blocos precisam estar preenchidos. Sem isso, o tema fica como rascunho.</p>
+      {{ field(form.summary, hint="Aparece no card e no topo da página. Uma ou duas frases.", rows=2) }}
+      {{ field(form.what_is, rows=4) }}
+      {{ field(form.who_qualifies, hint="Uma condição por linha.", rows=4) }}
+      {{ field(form.documents, hint="Um por linha, assim: Nome do documento: explicação", rows=5) }}
+      {{ field(form.steps, hint="Um por linha, assim: Título do passo: descrição", rows=5) }}
+      {{ field(form.where_to_go, rows=3) }}
+      {{ field(form.scam_alert, hint="Aparece em destaque, em vermelho, no topo da página.", rows=3) }}
+    </section>
+
+    {# --- Publicação --- #}
+    <section class="panel">
+      <h2 class="panel__title">Publicação</h2>
+      <div class="form-grid">
+        {# RadioField: o for desenha cada opção (Rascunho / Publicado) #}
+        <fieldset class="field">
+          <legend class="field__label">{{ form.status.label.text }}</legend>
+          {% for option in form.status %}
+            <label class="radio">{{ option() }} {{ option.label.text }}</label>
+          {% endfor %}
+        </fieldset>
+        {{ field(form.checked_on, hint="Data em que você conferiu as informações no site oficial.") }}
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button class="button" type="submit">Salvar</button>
+      <a class="button button--ghost" href="{{ url_for('admin.theme_list') }}">Cancelar</a>
+    </div>
+  </form>
+
+  {# --- Fontes oficiais: só depois que o tema existe (precisa do id dele) --- #}
+  {% if theme %}
+    <section class="panel" id="fontes">
+      <h2 class="panel__title">Fontes oficiais</h2>
+
+      {% if theme.sources %}
+        <ul class="admin-sources">
+          {% for source in theme.sources %}
+            <li>
+              <span><strong>{{ source.name }}</strong><br><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.url }}</a></span>
+              <form action="{{ url_for('admin.source_delete', source_id=source.id) }}" method="post" data-confirm="Remover esta fonte?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button class="link-danger" type="submit">Remover</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">Nenhuma fonte ainda. Todo tema precisa de pelo menos uma.</p>
+      {% endif %}
+
+      {# Formulário separado: envia para outra rota (source_add) #}
+      <form class="form-grid form-grid--inline" action="{{ url_for('admin.source_add', theme_id=theme.id) }}" method="post" novalidate>
+        {{ source_form.hidden_tag() }}
+        {{ field(source_form.name, placeholder="gov.br — Bolsa Família") }}
+        {{ field(source_form.url, placeholder="https://www.gov.br/...") }}
+        <button class="button button--ghost" type="submit">{{ icon("plus", 18) }} Adicionar fonte</button>
+      </form>
+    </section>
+
+    {# --- Zona de perigo: apagar o tema --- #}
+    <form class="danger-zone" action="{{ url_for('admin.theme_delete', theme_id=theme.id) }}" method="post" data-confirm="Apagar este tema e todas as fontes dele? Não dá para desfazer.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="link-danger" type="submit">Apagar este tema</button>
+    </form>
+  {% endif %}
+{% endblock %}

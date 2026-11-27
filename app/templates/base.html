@@ -1,0 +1,61 @@
+{# base.html
+   VIEW (o "V" do MVC): o molde de todas as páginas públicas.
+   As outras páginas usam {% extends "base.html" %} e preenchem os {% block %}. #}
+{% from "partials/icons.html" import icon %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  {# viewport: faz o site se ajustar à largura do celular #}
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Guia do Cidadão Perdido{% endblock %}</title>
+  <meta name="description" content="Direitos, deveres e serviços públicos explicados em linguagem simples, sempre com o link da fonte oficial.">
+
+  {# Fontes do Google: Merriweather (títulos) e Source Sans 3 (texto) #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap">
+
+  {# url_for('static', ...) monta o caminho certo para a pasta app/static #}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+  {# defer: o JavaScript só roda depois que o HTML terminou de carregar #}
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body>
+  {# Link escondido que aparece com a tecla Tab: pula direto para o conteúdo #}
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  {# --- Cabeçalho --- #}
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <a class="logo" href="{{ url_for('public.home') }}">Guia do Cidadão Perdido</a>
+      {# Busca pequena: aparece em todas as páginas, menos na inicial (que tem a busca grande) #}
+      {% block header_search %}
+        <form class="mini-search" action="{{ url_for('public.search') }}" method="get" role="search">
+          <label class="visually-hidden" for="mini-q">Buscar tema</label>
+          {{ icon("search", 18) }}
+          <input id="mini-q" name="q" type="search" placeholder="Buscar outro tema" maxlength="100">
+        </form>
+      {% endblock %}
+    </div>
+  </header>
+
+  {# --- Faixa fina com as cores do Brasil --- #}
+  <div class="flag-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  {# --- Conteúdo de cada página --- #}
+  <main id="conteudo">
+    {% block content %}{% endblock %}
+  </main>
+
+  {# --- Rodapé --- #}
+  <footer class="site-footer">
+    <div class="container">
+      <strong class="site-footer__title">Guia do Cidadão Perdido</strong>
+      <p>Este não é um site do governo. As informações foram conferidas nos sites oficiais; em caso de dúvida, vale o que está no órgão responsável.</p>
+      <p class="site-footer__small">Trabalho de Conclusão de Curso — Técnico em Desenvolvimento de Sistemas, Etec Profª Ilza Nascimento Pintus, 2026.</p>
+    </div>
+  </footer>
+</body>
+</html>

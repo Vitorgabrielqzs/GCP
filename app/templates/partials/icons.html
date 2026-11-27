@@ -1,0 +1,38 @@
+{# partials/icons.html
+   Ícones em SVG como "macros" (funções do Jinja). Uso:
+     {% from "partials/icons.html" import icon, category_icon %}
+     {{ icon("check") }}   ou   {{ category_icon("moradia") }}
+   stroke="currentColor": o ícone pega a cor do texto em volta (definida no CSS). #}
+
+{# Desenhos de cada ícone (o atributo "d" do <path>) #}
+{% set PATHS = {
+  "search": "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-3.5-3.5",
+  "check": "m5 12.5 4.5 4.5L19 7.5",
+  "info": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.5",
+  "user": "M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM4 21c1-4 4-6 8-6s7 2 8 6",
+  "doc": "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6",
+  "list": "M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01",
+  "pin": "M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
+  "globe": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
+  "alert": "M12 3 2 20h20zM12 10v4.5M12 17.5v.5",
+  "link": "M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5",
+  "clock": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
+  "plus": "M12 5v14M5 12h14",
+  "logout": "M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11",
+  "lock": "M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3",
+  "todas": "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  "beneficios": "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5V8m0 8v1.5",
+  "moradia": "M3 11 12 4l9 7M5 9.5V20h14V9.5M10 20v-5h4v5",
+  "documentos": "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM14 10h4M14 13.5h4M6.5 15.5c.5-1.2 1.2-1.7 2-1.7s1.5.5 2 1.7M8.5 9a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6z",
+  "deveres": "M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6zM9 12l2 2 4-4",
+} %}
+
+{# Ícone genérico pelo nome #}
+{% macro icon(name, size=24) -%}
+<svg class="icon" aria-hidden="true" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ PATHS[name] }}"></path></svg>
+{%- endmacro %}
+
+{# Ícone da categoria: usa o slug; se a categoria for nova e não tiver ícone, usa o da "todas" #}
+{% macro category_icon(slug, size=28) -%}
+{{ icon(slug if slug in PATHS else "todas", size) }}
+{%- endmacro %}

@@ -1,0 +1,10 @@
+# Arquivos que o Git ignora (não vão para o GitHub)
+.env
+.venv/
+__pycache__/
+instance/
+CLAUDE.md
+/Documentação/
+# Imagens enviadas pelo painel: ficam só no servidor (o .gitkeep mantém a pasta)
+app/static/uploads/*
+!app/static/uploads/.gitkeep

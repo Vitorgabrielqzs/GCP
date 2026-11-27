@@ -1,0 +1,162 @@
+{# public/theme.html
+   Página completa de um tema. Recebe: theme, related (outros temas) e preview
+   (True quando o administrador abre a pré-visualização pelo painel). #}
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}{{ theme.title }} — Guia do Cidadão Perdido{% endblock %}
+
+{# Os blocos de texto, na ordem da página: (id do link, ícone, título) #}
+{% set sections = [
+  ("o-que-e", "info", "O que é"),
+  ("quem-tem-direito", "user", "Quem tem direito"),
+  ("documentos", "doc", "Documentos necessários"),
+  ("passo-a-passo", "list", "Passo a passo"),
+  ("onde-fazer", "pin", "Onde fazer"),
+  ("fontes", "link", "Fontes oficiais"),
+] %}
+
+{# Macro do título de cada seção: ícone + título grande (bom para o olho "escanear" a página) #}
+{% macro section_title(id, icon_name, text) -%}
+  <h2 class="topic__title"><span class="topic__icon">{{ icon(icon_name, 28) }}</span>{{ text }}</h2>
+{%- endmacro %}
+
+{% block content %}
+  {# --- Aviso de pré-visualização (só no painel) --- #}
+  {% if preview %}
+    <div class="preview-bar">
+      Pré-visualização · situação: <strong>{{ "Publicado" if theme.is_published else "Rascunho" }}</strong>
+      · <a href="{{ url_for('admin.theme_edit', theme_id=theme.id) }}">Voltar para a edição</a>
+    </div>
+  {% endif %}
+
+  {# --- Topo: trilha, título, resumo e data de conferência --- #}
+  <section class="theme-top">
+    <div class="container theme-top__inner">
+      <nav class="breadcrumb" aria-label="Trilha">
+        <a href="{{ url_for('public.home') }}">Início</a> <span aria-hidden="true">›</span>
+        <a href="{{ url_for('public.home', categoria=theme.category.slug, _anchor='temas') }}">{{ theme.category.name }}</a>
+        <span aria-hidden="true">›</span> <span>{{ theme.title }}</span>
+      </nav>
+      <span class="label">{{ theme.category.name }}</span>
+      <h1 class="theme-top__title">{{ theme.title }}</h1>
+      <p class="theme-top__summary">{{ theme.summary }}</p>
+      {% if theme.checked_on %}
+        <p class="theme-top__meta">{{ icon("check", 18) }} Conferido em {{ theme.checked_on.strftime("%d/%m/%Y") }} no site oficial</p>
+      {% endif %}
+    </div>
+  </section>
+
+  {# --- Alerta de golpe: no topo, porque quem está quase caindo num golpe pode não rolar a página --- #}
+  {% if theme.scam_alert %}
+    <div class="container">
+      <aside class="scam-alert" aria-label="Alerta contra golpes">
+        {{ icon("alert", 40) }}
+        <div>
+          <h2 class="scam-alert__title">Cuidado com golpes</h2>
+          <p class="text">{{ theme.scam_alert }}</p>
+        </div>
+      </aside>
+    </div>
+  {% endif %}
+
+  {# --- Corpo em duas colunas: conteúdo + coluna lateral --- #}
+  <div class="container theme-body">
+    <article class="theme-content">
+
+      {# O que é: texto corrido. A classe "text" mantém as quebras de linha (white-space: pre-line).
+         O Jinja escapa o HTML sozinho; nunca usamos |safe em texto digitado (RNF18). #}
+      <section class="topic" id="o-que-e">
+        {{ section_title(*sections[0]) }}
+        <p class="text">{{ theme.what_is }}</p>
+      </section>
+
+      {# Quem tem direito: cada linha do texto vira um item com ✓ #}
+      <section class="topic" id="quem-tem-direito">
+        {{ section_title(*sections[1]) }}
+        <ul class="check-list">
+          {% for item in theme.who_qualifies_items() %}
+            <li>{{ icon("check") }}<span>{{ item }}</span></li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      {# Documentos: cada linha "Nome: explicação" vira um cartão #}
+      <section class="topic" id="documentos">
+        {{ section_title(*sections[2]) }}
+        <ul class="doc-list">
+          {% for name, note in theme.document_items() %}
+            <li class="box doc-item">
+              {{ icon("doc", 28) }}
+              <div><strong class="doc-item__name">{{ name }}</strong>{% if note %}<span class="doc-item__note">{{ note }}</span>{% endif %}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      {# Passo a passo: cada linha "Título: descrição" vira um passo numerado (<ol> já numera) #}
+      <section class="topic" id="passo-a-passo">
+        {{ section_title(*sections[3]) }}
+        <ol class="step-list">
+          {% for title, description in theme.step_items() %}
+            <li class="step">
+              {# loop.index = número da volta do for, começando em 1 #}
+              <span class="step__number" aria-hidden="true">{{ loop.index }}</span>
+              <div><strong class="step__title">{{ title }}</strong>{% if description %}<span>{{ description }}</span>{% endif %}</div>
+            </li>
+          {% endfor %}
+        </ol>
+      </section>
+
+      <section class="topic" id="onde-fazer">
+        {{ section_title(*sections[4]) }}
+        <p class="text">{{ theme.where_to_go }}</p>
+      </section>
+
+      {# Fontes oficiais: rel="noopener noreferrer" protege ao abrir um site externo em nova aba #}
+      <section class="topic" id="fontes">
+        {{ section_title(*sections[5]) }}
+        {% if theme.sources %}
+          <ul class="source-list">
+            {% for source in theme.sources %}
+              <li><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.name }} {{ icon("link", 16) }}</a></li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>Nenhuma fonte cadastrada ainda.</p>
+        {% endif %}
+      </section>
+    </article>
+
+    {# --- Coluna lateral: atalhos para as seções e a fonte oficial principal --- #}
+    <aside class="theme-side">
+      <nav class="box side-nav" aria-label="Nesta página">
+        <span class="label label--dark">Nesta página</span>
+        {% for id, icon_name, text in sections %}
+          <a href="#{{ id }}">{{ text }}</a>
+        {% endfor %}
+      </nav>
+      {% if theme.sources %}
+        <div class="side-source">
+          <strong class="side-source__title">Fonte oficial</strong>
+          <p>Confirme tudo no site do governo antes de ir ao atendimento.</p>
+          <a class="button button--full" href="{{ theme.sources[0].url }}" target="_blank" rel="noopener noreferrer">Abrir {{ theme.sources[0].name }} {{ icon("link", 18) }}</a>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+
+  {# --- Veja também --- #}
+  {% if related %}
+    <section class="related">
+      <div class="container">
+        <h2 class="section-title">Veja também</h2>
+        <div class="card-grid">
+          {% for theme in related %}
+            {% include "partials/theme_card.html" %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

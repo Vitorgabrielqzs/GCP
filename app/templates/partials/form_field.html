@@ -1,0 +1,19 @@
+{# partials/form_field.html
+   Macro que desenha um campo de formulário completo: rótulo, dica, campo e erros.
+   Uso: {{ field(form.title) }}  ou  {{ field(form.steps, hint="Um por linha", rows=5) }}
+   **attrs: atributos extras do HTML (rows, placeholder...) passados para o campo. #}
+{% macro field(f, hint="") -%}
+<div class="field {% if f.errors %}field--error{% endif %}">
+  {{ f.label(class_="field__label") }}
+  {% if hint %}<span class="field__hint" id="{{ f.id }}-hint">{{ hint }}</span>{% endif %}
+  {# aria-describedby liga a dica ao campo para leitores de tela #}
+  {% if hint %}
+    {{ f(class_="field__input", **dict(kwargs, **{"aria-describedby": f.id ~ "-hint"})) }}
+  {% else %}
+    {{ f(class_="field__input", **kwargs) }}
+  {% endif %}
+  {% for error in f.errors %}
+    <span class="field__error">{{ error }}</span>
+  {% endfor %}
+</div>
+{%- endmacro %}

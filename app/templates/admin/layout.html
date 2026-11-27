@@ -1,0 +1,52 @@
+{# admin/layout.html
+   Molde do painel (visual próprio, diferente do site). O login também usa este molde,
+   mas sem o menu lateral (o menu só aparece para quem está logado). #}
+{% from "partials/icons.html" import icon %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {# noindex: pede para o Google não mostrar o painel nos resultados #}
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Painel{% endblock %} — Guia do Cidadão Perdido</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+</head>
+<body class="admin">
+  <div class="flag-stripe" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <div class="admin-shell">
+    {# --- Menu lateral (só logado) --- #}
+    {% if current_user.is_authenticated %}
+      {# "section" vem de cada página (ex.: {% set section = "themes" %}) para marcar o item atual #}
+      <aside class="admin-menu">
+        <div class="admin-menu__brand">
+          <strong>Guia do Cidadão Perdido</strong>
+          <span>Painel</span>
+        </div>
+        <nav class="admin-menu__nav" aria-label="Menu do painel">
+          <a href="{{ url_for('admin.theme_list') }}" {% if section == "themes" %}aria-current="page"{% endif %}>{{ icon("doc", 20) }} Temas</a>
+          <a href="{{ url_for('admin.category_list') }}" {% if section == "categories" %}aria-current="page"{% endif %}>{{ icon("todas", 20) }} Categorias</a>
+          <a href="{{ url_for('public.home') }}" target="_blank" rel="noopener">{{ icon("link", 20) }} Ver o site</a>
+        </nav>
+        {# Sair é um formulário POST com o token CSRF #}
+        <form class="admin-menu__logout" action="{{ url_for('auth.logout') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit">{{ icon("logout", 20) }} Sair</button>
+        </form>
+      </aside>
+    {% endif %}
+
+    {# --- Conteúdo de cada página do painel --- #}
+    <main class="admin-main" id="conteudo">
+      {% include "partials/flash.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
