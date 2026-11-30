@@ -6,5 +6,4 @@ instance/
 CLAUDE.md
 /Documentação/
 # Imagens enviadas pelo painel: ficam só no servidor (o .gitkeep mantém a pasta)
-app/static/uploads/*
-!app/static/uploads/.gitkeep
+
