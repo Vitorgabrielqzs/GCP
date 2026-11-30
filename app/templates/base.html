@@ -1,17 +1,14 @@
-{# base.html
-   VIEW (o "V" do MVC): o molde de todas as páginas públicas.
-   As outras páginas usam {% extends "base.html" %} e preenchem os {% block %}. #}
 {% from "partials/icons.html" import icon %}
 <!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  {# viewport: faz o site se ajustar à largura do celular #}
+
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Guia do Cidadão Perdido{% endblock %}</title>
   <meta name="description" content="Direitos, deveres e serviços públicos explicados em linguagem simples, sempre com o link da fonte oficial.">
 
-  {# Fontes do Google: Merriweather (títulos) e Source Sans 3 (texto) #}
+ 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Source+Sans+3:wght@400;600;700&display=swap">
@@ -23,7 +20,7 @@
   <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
 </head>
 <body>
-  {# Link escondido que aparece com a tecla Tab: pula direto para o conteúdo #}
+ 
   <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
 
   {# --- Cabeçalho --- #}
@@ -54,7 +51,7 @@
     <div class="container">
       <strong class="site-footer__title">Guia do Cidadão Perdido</strong>
       <p>Este não é um site do governo. As informações foram conferidas nos sites oficiais; em caso de dúvida, vale o que está no órgão responsável.</p>
-      <p class="site-footer__small">Trabalho de Conclusão de Curso — Técnico em Desenvolvimento de Sistemas, Etec Profª Ilza Nascimento Pintus, 2026.</p>
+      <p class="site-footer__small"> Vitor Gabriel Costa Moreira <br> Trabalho de Conclusão de Curso — Técnico em Desenvolvimento de Sistemas, Etec Profª Ilza Nascimento Pintus, 2026.</p>
     </div>
   </footer>
 </body>

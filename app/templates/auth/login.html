@@ -15,8 +15,6 @@
 
     {# novalidate: deixa a validação para o servidor (WTForms), que mostra os erros em português #}
     <form class="login__box" method="post" novalidate>
-      {# hidden_tag() coloca o campo escondido com o token CSRF #}
-      {{ form.hidden_tag() }}
       <h1 class="login__title">Entrar</h1>
       {{ field(form.email, autocomplete="username") }}
       {{ field(form.password, autocomplete="current-password") }}

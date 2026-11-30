@@ -55,7 +55,7 @@ def search():
     if term:
         # ilike = "contém", sem diferenciar maiúscula de minúscula.
         # O SQLAlchemy manda o termo separado do SQL (consulta parametrizada),
-        # então "' OR 1=1 --" é tratado como texto comum (RNF04).
+        # então "' OR 1=1 --" é tratado como texto comum.
         pattern = f"%{term}%"
         query = published_themes().where(db.or_(Theme.title.ilike(pattern), Theme.summary.ilike(pattern)))
         results = db.session.scalars(query).all()

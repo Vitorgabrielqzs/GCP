@@ -22,7 +22,6 @@
 
   {# enctype="multipart/form-data": necessário para o formulário conseguir enviar arquivo (a imagem) #}
   <form class="admin-form" method="post" enctype="multipart/form-data" novalidate>
-    {{ form.hidden_tag() }}
 
     {# --- Dados principais --- #}
     <section class="panel">
@@ -83,7 +82,6 @@
             <li>
               <span><strong>{{ source.name }}</strong><br><a href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ source.url }}</a></span>
               <form action="{{ url_for('admin.source_delete', source_id=source.id) }}" method="post" data-confirm="Remover esta fonte?">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="link-danger" type="submit">Remover</button>
               </form>
             </li>
@@ -95,7 +93,6 @@
 
       {# Formulário separado: envia para outra rota (source_add) #}
       <form class="form-grid form-grid--inline" action="{{ url_for('admin.source_add', theme_id=theme.id) }}" method="post" novalidate>
-        {{ source_form.hidden_tag() }}
         {{ field(source_form.name, placeholder="gov.br — Bolsa Família") }}
         {{ field(source_form.url, placeholder="https://www.gov.br/...") }}
         <button class="button button--ghost" type="submit">{{ icon("plus", 18) }} Adicionar fonte</button>
@@ -104,7 +101,6 @@
 
     {# --- Zona de perigo: apagar o tema --- #}
     <form class="danger-zone" action="{{ url_for('admin.theme_delete', theme_id=theme.id) }}" method="post" data-confirm="Apagar este tema e todas as fontes dele? Não dá para desfazer.">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button class="link-danger" type="submit">Apagar este tema</button>
     </form>
   {% endif %}

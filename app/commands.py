@@ -21,8 +21,8 @@ def create_admin():
     if len(password) < 8:
         raise click.ClickException("A senha precisa ter pelo menos 8 caracteres.")
 
-    if db.session.scalar(db.select(Admin).where(Admin.email == email)):
-        raise click.ClickException("Já existe um administrador com esse e-mail.")
+    if db.session.scalar(db.select(Admin)):
+        raise click.ClickException("Já existe um administrador. Só é permitido um.")
 
     admin = Admin(name=name, email=email)
     admin.set_password(password)  # guarda só o hash, nunca a senha (RNF03)

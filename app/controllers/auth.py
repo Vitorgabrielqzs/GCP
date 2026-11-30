@@ -20,7 +20,7 @@ def login():
         return redirect(url_for("admin.theme_list"))
 
     form = LoginForm()
-    # validate_on_submit: só é True num POST com campos válidos e token CSRF correto.
+    # validate_on_submit: só é True num POST com campos válidos.
     if form.validate_on_submit():
         email = form.email.data.strip().lower()
         admin = db.session.scalar(db.select(Admin).where(Admin.email == email))
@@ -36,7 +36,7 @@ def login():
 
 
 # --- Logout ---
-# Só por POST (botão com token CSRF), para um link externo não conseguir deslogar você.
+# Só por POST (botão "Sair" do menu).
 @auth_bp.route("/sair", methods=["POST"])
 @login_required
 def logout():

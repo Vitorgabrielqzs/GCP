@@ -44,9 +44,8 @@
               <td class="{{ 'late' if theme in stale }}">{{ theme.checked_on.strftime("%d/%m/%Y") if theme.checked_on else "—" }}</td>
               <td class="table__actions">
                 <a href="{{ url_for('admin.theme_edit', theme_id=theme.id) }}">Editar</a>
-                {# Apagar: formulário POST com CSRF. O "confirm" do main.js pergunta antes de enviar. #}
+                {# Apagar: formulário POST. O "confirm" do main.js pergunta antes de enviar. #}
                 <form action="{{ url_for('admin.theme_delete', theme_id=theme.id) }}" method="post" data-confirm="Apagar o tema &quot;{{ theme.title }}&quot; e as fontes dele?">
-                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <button class="link-danger" type="submit">Apagar</button>
                 </form>
               </td>

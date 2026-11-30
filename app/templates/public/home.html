@@ -29,13 +29,10 @@
     </div>
   </section>
 
-  {# --- Faixa de categorias ---
-     O <div> "sentinela" fica logo acima da faixa: quando ele sai da tela,
-     o main.js coloca a classe "is-compact" e a faixa encolhe. #}
+
   <div class="category-sentinel" aria-hidden="true"></div>
   <nav class="category-bar" aria-label="Categorias">
     <div class="container category-bar__grid">
-      {# _anchor="temas": depois do clique, a página desce até a grade #}
       <a class="category-tile {% if not selected %}is-active{% endif %}"
          href="{{ url_for('public.home', _anchor='temas') }}"
          {% if not selected %}aria-current="page"{% endif %}>

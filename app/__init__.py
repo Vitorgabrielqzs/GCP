@@ -3,10 +3,9 @@
 # registra os controllers (blueprints), os comandos e as páginas de erro.
 
 from flask import Flask, render_template
-from flask_wtf.csrf import CSRFError
 
 from config import Config
-from app.extensions import csrf, db, login_gerente
+from app.extensions import db, login_gerente
 
 
 def create_app():
@@ -16,7 +15,6 @@ def create_app():
 
     # --- 2. Liga as extensões a este app ---
     db.init_app(app)
-    csrf.init_app(app)
     login_gerente.init_app(app)
     login_gerente.login_view = "auth.login"  # para onde vai quem tenta abrir o painel sem login
     login_gerente.login_message = "Entre para acessar o painel."
@@ -40,7 +38,7 @@ def create_app():
 
     register_commands(app)
 
-    # --- 6. Páginas de erro em português e sem detalhes técnicos (RNF21) ---
+    # --- 6. Páginas de erro em português e sem detalhes técnicos (RNF09) ---
     def error_page(code, title, message):
         return render_template("errors/error.html", code=code, title=title, message=message), code
 
@@ -52,16 +50,12 @@ def create_app():
     def too_large(error):
         return error_page(413, "Arquivo muito grande", "A imagem precisa ter no máximo 2 MB.")
 
-    @app.errorhandler(CSRFError)
-    def csrf_error(error):
-        return error_page(400, "Formulário expirado", "Volte, recarregue a página e tente de novo.")
-
     @app.errorhandler(500)
     def server_error(error):
         db.session.rollback()  # desfaz qualquer operação pela metade no banco
         return error_page(500, "Algo deu errado", "Tente de novo em alguns minutos.")
 
-    # --- 7. Cabeçalhos de segurança em toda resposta (RNF22) ---
+    # --- 7. Cabeçalhos de segurança em toda resposta ---
     @app.after_request
     def security_headers(response):
         # CSP: o navegador só carrega arquivos do próprio site e as fontes do Google.

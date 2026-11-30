@@ -25,6 +25,9 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_SECURE = os.environ.get("SESSION_COOKIE_SECURE", "0") == "1"
 
+    # Os formulários não usam token de verificação (o Flask-WTF liga isso por padrão).
+    WTF_CSRF_ENABLED = False
+
     # Depois de 1 hora o login expira.
     PERMANENT_SESSION_LIFETIME = timedelta(hours=1)
 

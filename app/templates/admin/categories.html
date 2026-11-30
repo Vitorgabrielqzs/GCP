@@ -28,7 +28,6 @@
             <td class="table__actions">
               <a href="{{ url_for('admin.category_form', category_id=category.id) }}">Editar</a>
               <form action="{{ url_for('admin.category_delete', category_id=category.id) }}" method="post" data-confirm="Apagar a categoria &quot;{{ category.name }}&quot;?">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <button class="link-danger" type="submit">Apagar</button>
               </form>
             </td>

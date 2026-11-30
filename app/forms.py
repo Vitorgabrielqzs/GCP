@@ -1,6 +1,6 @@
 # app/forms.py
 # Formulários do painel (Flask-WTF). Cada classe descreve os campos e as regras
-# de validação. O Flask-WTF também coloca o token CSRF em todos eles.
+# de validação.
 
 from flask_wtf import FlaskForm
 from flask_wtf.file import FileAllowed, FileField

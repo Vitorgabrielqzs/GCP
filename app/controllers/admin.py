@@ -117,7 +117,7 @@ def theme_preview(theme_id):
     return render_template("public/theme.html", theme=theme, related=[], preview=True)
 
 
-# --- Apagar tema (só POST, com token CSRF) ---
+# --- Apagar tema (só POST) ---
 @admin_bp.route("/temas/<int:theme_id>/apagar", methods=["POST"])
 def theme_delete(theme_id):
     theme = get_or_404(Theme, theme_id)

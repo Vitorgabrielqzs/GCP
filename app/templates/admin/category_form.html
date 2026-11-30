@@ -12,7 +12,6 @@
   <h1 class="admin-title">{{ "Editar categoria" if category.id else "Nova categoria" }}</h1>
 
   <form class="panel admin-form" method="post" novalidate>
-    {{ form.hidden_tag() }}
     <div class="form-grid">
       {{ field(form.name) }}
       {{ field(form.slug, hint="Deixe vazio para gerar a partir do nome. Ex.: moradia") }}
